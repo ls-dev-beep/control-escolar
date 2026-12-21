@@ -19,7 +19,7 @@
     <form method="POST" action="{{ route('alumnos.store') }}" class="mt-10">
         @csrf
 
-        @include('alumnos._form', ['tutores' => $tutores, 'alumno' => null])
+        @include('alumnos._form', ['tutores' => $tutores, 'alumno' => null, 'nextNia' => $nextNia])
 
         <div class="mt-12 pt-6 border-t border-mist flex items-center gap-4">
             <x-button type="submit" variant="primary">Registrar alumno</x-button>

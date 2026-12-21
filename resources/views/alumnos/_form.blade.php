@@ -70,11 +70,16 @@
             <x-input
                 label="NIA"
                 name="nia"
-                placeholder="Solo números"
-                :value="$alumno?->nia"
+                placeholder="Se asigna automáticamente"
+                :value="$nextNia ?? $alumno?->nia"
                 :required="true"
+                :readonly="! $esEdicion"
                 :error="$errors->first('nia')"
-            />
+            >
+                @unless($esEdicion)
+                    <x-slot:hint>Siguiente disponible según el último registro</x-slot:hint>
+                @endunless
+            </x-input>
             <x-select
                 label="Sexo"
                 name="sexo"

@@ -45,8 +45,9 @@ class AlumnoController extends Controller
         $this->authorize('create', Alumno::class);
 
         $tutores = Tutor::where('activo', true)->orderBy('apellido_paterno')->get();
+        $nextNia = Alumno::siguienteNia();
 
-        return view('alumnos.create', compact('tutores'));
+        return view('alumnos.create', compact('tutores', 'nextNia'));
     }
 
     public function store(StoreAlumnoRequest $request): RedirectResponse

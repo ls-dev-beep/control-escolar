@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Alumno;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -10,6 +11,16 @@ class StoreAlumnoRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user()?->esStaff() ?? false;
+    }
+
+    /**
+     * Si el NIA viene vacío, se asigna automáticamente el siguiente disponible.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->routeIs('alumnos.store') && ! $this->filled('nia')) {
+            $this->merge(['nia' => Alumno::siguienteNia()]);
+        }
     }
 
     public function rules(): array

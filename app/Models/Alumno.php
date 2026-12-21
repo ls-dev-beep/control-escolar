@@ -75,4 +75,20 @@ class Alumno extends Model
     {
         return $this->user?->name ?? 'Sin nombre';
     }
+
+    /**
+     * Siguiente NIA disponible, en base al último registrado.
+     * Conserva el ancho del último (ej. 100001 → 100002).
+     */
+    public static function siguienteNia(): string
+    {
+        $ultimo = static::query()
+            ->whereNotNull('nia')
+            ->orderByRaw('CAST(nia AS UNSIGNED) DESC')
+            ->value('nia');
+
+        $siguiente = $ultimo !== null ? ((int) $ultimo) + 1 : 100001;
+
+        return str_pad((string) $siguiente, max(6, strlen((string) $ultimo)), '0', STR_PAD_LEFT);
+    }
 }
