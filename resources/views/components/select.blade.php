@@ -38,6 +38,10 @@
         @endforeach
     </select>
 
+    @if(isset($hint) && $hint)
+        <p class="text-[12.5px] text-mid">{{ $hint }}</p>
+    @endif
+
     @if($error)
         <p id="{{ $selectId }}-error" role="alert" class="text-[13px] text-deep">
             {{ $error }}

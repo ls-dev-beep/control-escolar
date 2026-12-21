@@ -8,6 +8,7 @@ use App\Models\Contacto;
 use App\Models\User;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
@@ -59,6 +60,11 @@ class WizardInscripcion extends Component
     public string $pais = 'México';
     public string $estado = '';
     public string $municipio = '';
+
+    /** Colonias encontradas para el CP consultado (para elegir en un select) */
+    public array $colonias = [];
+    public string $cpMensaje = '';
+    public bool $cpEncontrado = false;
 
     // ── Paso 3: persona de contacto ──
     public string $contactoNombre = '';
@@ -146,8 +152,72 @@ class WizardInscripcion extends Component
         }
     }
 
-    // ── Navegación entre pasos ──
+    // ── Consulta de código postal ──
 
+    /** Se dispara al escribir el CP (con debounce en la vista). */
+    public function updatedCp(): void
+    {
+        $this->buscarCp();
+    }
+
+    /**
+     * Consulta el CP en una API pública (SEPOMEX) y rellena los datos
+     * disponibles: estado, municipio, población y colonia.
+     * Si no responde o no existe, el usuario captura a mano.
+     */
+    public function buscarCp(): void
+    {
+        $this->colonias = [];
+        $this->cpMensaje = '';
+        $this->cpEncontrado = false;
+
+        $cp = trim($this->cp);
+
+        if (! preg_match('/^\d{5}$/', $cp)) {
+            return;
+        }
+
+        try {
+            $respuesta = Http::timeout(3)
+                ->acceptJson()
+                ->get("https://postali.app/api/v1/mx/cp/{$cp}");
+        } catch (\Throwable $e) {
+            $this->cpMensaje = 'No fue posible consultar el código postal. Captura los datos manualmente.';
+
+            return;
+        }
+
+        if (! $respuesta->ok()) {
+            $this->cpMensaje = 'No se encontró información para ese código postal. Captura los datos manualmente.';
+
+            return;
+        }
+
+        $datos = $respuesta->json();
+
+        $this->estado = $datos['estado'] ?? $this->estado;
+        $this->municipio = $datos['municipio'] ?? $this->municipio;
+        $this->pais = 'México';
+
+        $asentamientos = $datos['asentamientos'] ?? [];
+        $colonias = array_values(array_unique(array_filter(array_map(
+            fn ($a) => trim((string) ($a['nombre'] ?? '')),
+            $asentamientos,
+        ))));
+
+        if ($colonias !== []) {
+            $this->colonias = $colonias;
+            $this->colonia = $colonias[0];
+
+            $ciudad = trim((string) ($asentamientos[0]['ciudad'] ?? ''));
+            $this->poblacion = $ciudad !== '' ? $ciudad : (string) ($this->municipio ?: $this->poblacion);
+        }
+
+        $this->cpEncontrado = true;
+        $this->cpMensaje = 'CP encontrado: ' . $this->municipio . ', ' . $this->estado;
+    }
+
+    // ── Navegación entre pasos ──
     public function siguiente(): void
     {
         $this->validar($this->reglasPaso($this->paso));
@@ -256,7 +326,7 @@ class WizardInscripcion extends Component
             'estadoNacimiento' => ['required', 'string', 'max:100'],
             'municipioNacimiento' => ['required', 'string', 'max:100'],
             'tipoSangre' => ['nullable', Rule::in(['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'])],
-            'nombrePadreTutor' => ['required', 'string', 'max:120'],
+            'nombrePadreTutor' => ['nullable', 'string', 'max:120'],
             'imss' => ['nullable', 'string', 'regex:/^\d{11}$/'],
             'grupoIndigena' => ['boolean'],
             'hablaDialecto' => ['boolean'],
@@ -380,7 +450,7 @@ class WizardInscripcion extends Component
                 'estado_nacimiento' => $this->estadoNacimiento,
                 'municipio_nacimiento' => $this->municipioNacimiento,
                 'correo_personal' => $this->correoPersonal,
-                'nombre_padre_tutor' => $this->nombrePadreTutor,
+                'nombre_padre_tutor' => $this->nombrePadreTutor ?: null,
                 'imss' => $this->imss ?: null,
                 'grupo_indigena' => $this->grupoIndigena,
                 'habla_dialecto' => $this->hablaDialecto,

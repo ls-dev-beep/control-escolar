@@ -124,7 +124,8 @@
 
                     <x-input
                         label="Nombre del padre o tutor" name="nombrePadreTutor" wire:model="nombrePadreTutor" :value="$nombrePadreTutor"
-                        required :error="$errors->first('nombrePadreTutor')"
+                        placeholder="Opcional"
+                        :error="$errors->first('nombrePadreTutor')"
                     />
 
                     <x-input
@@ -191,19 +192,37 @@
                     />
 
                     <x-input
-                        label="Colonia" name="colonia" wire:model="colonia" :value="$colonia"
-                        required :error="$errors->first('colonia')"
-                    />
+                        label="Código postal" name="cp" wire:model.live.debounce.500ms="cp" :value="$cp"
+                        placeholder="5 dígitos" maxlength="5" required inputmode="numeric"
+                        :error="$errors->first('cp')"
+                    >
+                        <x-slot:hint>
+                            @if($cpMensaje)
+                                <span role="status" class="{{ $cpEncontrado ? 'text-deep' : 'text-mid' }}">{{ $cpMensaje }}</span>
+                            @else
+                                Al escribir el CP se completan estado, municipio y colonia automáticamente.
+                            @endif
+                        </x-slot:hint>
+                    </x-input>
+
+                    @if($colonias !== [])
+                        <x-select
+                            label="Colonia" name="colonia" wire:model="colonia" :selected="$colonia"
+                            :options="array_combine($colonias, $colonias)"
+                            required :error="$errors->first('colonia')"
+                        >
+                            <x-slot:hint>Elige entre las colonias de ese CP.</x-slot:hint>
+                        </x-select>
+                    @else
+                        <x-input
+                            label="Colonia" name="colonia" wire:model="colonia" :value="$colonia"
+                            required :error="$errors->first('colonia')"
+                        />
+                    @endif
 
                     <x-input
                         label="Población" name="poblacion" wire:model="poblacion" :value="$poblacion"
                         required :error="$errors->first('poblacion')"
-                    />
-
-                    <x-input
-                        label="Código postal" name="cp" wire:model="cp" :value="$cp"
-                        placeholder="5 dígitos" maxlength="5" required
-                        :error="$errors->first('cp')"
                     />
 
                     <x-input
