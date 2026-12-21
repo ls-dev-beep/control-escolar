@@ -8,36 +8,17 @@ use App\Models\BitacoraAuditoria;
 use App\Models\Tutor;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 class AlumnoController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
         $this->authorize('viewAny', Alumno::class);
 
-        $query = Alumno::query()
-            ->with(['user', 'tutor', 'grupoActual.grado'])
-            ->where('activo', true);
-
-        if ($search = $request->input('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('nia', 'like', "%{$search}%")
-                    ->orWhere('curp', 'like', "%{$search}%")
-                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"));
-            });
-        }
-
-        if ($grupoId = $request->input('grupo')) {
-            $query->whereHas('grupos', fn ($q) => $q->where('grupo_id', $grupoId)->where('activo', true));
-        }
-
-        $alumnos = $query->paginate(15)->withQueryString();
-        $tutores = Tutor::where('activo', true)->orderBy('apellido_paterno')->get();
-
-        return view('alumnos.index', compact('alumnos', 'tutores'));
+        // La lista y la búsqueda en vivo las maneja el componente Livewire
+        // App\Livewire\Alumnos\TablaAlumnos (que también valida la política).
+        return view('alumnos.index');
     }
 
     public function create()
