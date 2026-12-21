@@ -47,6 +47,11 @@ class User extends Authenticatable
         return $this->hasOne(Docente::class);
     }
 
+    public function tutor(): HasOne
+    {
+        return $this->hasOne(Tutor::class);
+    }
+
     // ── Helpers de rol ──
 
     public function esAdmin(): bool

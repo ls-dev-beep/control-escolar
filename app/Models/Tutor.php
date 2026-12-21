@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -13,7 +14,7 @@ class Tutor extends Model
     protected $table = 'tutores';
 
     protected $fillable = [
-        'nombre', 'apellido_paterno', 'apellido_materno', 'parentesco',
+        'user_id', 'nombre', 'apellido_paterno', 'apellido_materno', 'parentesco',
         'telefono', 'email', 'direccion', 'rfc', 'ocupacion', 'activo',
     ];
 
@@ -22,6 +23,11 @@ class Tutor extends Model
     protected function casts(): array
     {
         return ['activo' => 'boolean'];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function alumnos(): HasMany

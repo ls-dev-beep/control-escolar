@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalificacionController;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\PanelController;
+use App\Http\Controllers\TutorController;
 use Illuminate\Support\Facades\Route;
 
 // ── Autenticación ──
@@ -31,6 +32,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/alumnos/{alumno}/edit', [AlumnoController::class, 'edit'])->name('alumnos.edit');
     Route::put('/alumnos/{alumno}', [AlumnoController::class, 'update'])->name('alumnos.update');
     Route::delete('/alumnos/{alumno}', [AlumnoController::class, 'destroy'])->name('alumnos.destroy');
+
+    // ── Tutores ──
+    Route::get('/tutores', [TutorController::class, 'index'])->name('tutores.index');
+    Route::get('/tutores/create', [TutorController::class, 'create'])->name('tutores.create');
+    Route::post('/tutores', [TutorController::class, 'store'])->name('tutores.store');
+    Route::get('/tutores/{tutor}/edit', [TutorController::class, 'edit'])->name('tutores.edit');
+    Route::put('/tutores/{tutor}', [TutorController::class, 'update'])->name('tutores.update');
+    Route::delete('/tutores/{tutor}', [TutorController::class, 'destroy'])->name('tutores.destroy');
 
     // Rutas placeholder — se implementarán en la Fase 1
     Route::get('/grupos', fn () => view('panel'))->name('grupos');

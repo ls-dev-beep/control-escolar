@@ -37,6 +37,11 @@ class TablaAlumnos extends Component
             ->with(['user', 'tutor', 'grupoActual.grado'])
             ->where('activo', true);
 
+        // Un tutor solo ve a sus propios alumnos (filtrado en servidor)
+        if (auth()->user()->esTutor()) {
+            $query->where('tutor_id', auth()->user()->tutor?->id);
+        }
+
         $search = trim($this->search);
 
         if ($search !== '') {

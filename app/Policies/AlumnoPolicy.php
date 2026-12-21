@@ -9,7 +9,8 @@ class AlumnoPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->esStaff();
+        // El tutor accede al módulo, pero el componente filtra por sus propios alumnos
+        return $user->esStaff() || $user->esTutor();
     }
 
     public function view(User $user, Alumno $alumno): bool
@@ -23,8 +24,10 @@ class AlumnoPolicy
         }
 
         if ($user->esTutor()) {
-            // TODO Fase 2: vincular User ↔ Tutor (user_id en tutores) para filtrar por tutor real.
-            return false;
+            // El tutor solo ve a sus propios alumnos (vínculo user_id en tutores)
+            return $alumno->tutor_id !== null
+                && $user->tutor !== null
+                && $alumno->tutor_id === $user->tutor->id;
         }
 
         if ($user->esDocente()) {
