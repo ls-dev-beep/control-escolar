@@ -34,13 +34,8 @@ class TablaAlumnos extends Component
         $this->authorize('viewAny', Alumno::class);
 
         $query = Alumno::query()
-            ->with(['user', 'tutor', 'grupoActual.grado'])
+            ->with(['user', 'contacto', 'grupoActual.grado'])
             ->where('activo', true);
-
-        // Un tutor solo ve a sus propios alumnos (filtrado en servidor)
-        if (auth()->user()->esTutor()) {
-            $query->where('tutor_id', auth()->user()->tutor?->id);
-        }
 
         $search = trim($this->search);
 

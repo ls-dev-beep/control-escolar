@@ -27,7 +27,7 @@
     {{-- ── Tabla ── --}}
     <section class="mt-8" aria-label="Listado de alumnos">
         <x-data-table
-            :headers="['NIA', 'Nombre', 'CURP', 'Grupo', 'Tutor', 'Estado', '']"
+            :headers="['NIA', 'Nombre', 'CURP', 'Grupo', 'Contacto', 'Estado', '']"
             caption="Listado de alumnos activos"
         >
             @forelse($alumnos as $alumno)
@@ -42,7 +42,14 @@
                     <td class="py-5 pr-4 text-[15px] text-ink">
                         {{ $alumno->grupoActual?->nombreCompleto ?? '—' }}
                     </td>
-                    <td class="py-5 pr-4 text-[15px] text-ink">{{ $alumno->tutor?->nombreCompleto ?? '—' }}</td>
+                    <td class="py-5 pr-4 text-[15px] text-ink">
+                        @if($alumno->contacto)
+                            {{ $alumno->contacto->nombre }}
+                            <span class="block text-[12.5px] text-mid tabular-nums">{{ $alumno->contacto->telefono }}</span>
+                        @else
+                            —
+                        @endif
+                    </td>
                     <td class="py-5 pr-4">
                         @if($alumno->activo)
                             <x-chip variant="approved">Activo</x-chip>

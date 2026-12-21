@@ -20,7 +20,6 @@ return new class extends Migration
             $table->string('municipio')->nullable();
             $table->string('estado')->nullable();
             $table->string('cp', 5)->nullable();
-            $table->foreignId('tutor_id')->nullable()->constrained('tutores')->onDelete('set null');
             $table->boolean('activo')->default(true);
             $table->date('fecha_baja')->nullable();
             $table->text('motivo_baja')->nullable();

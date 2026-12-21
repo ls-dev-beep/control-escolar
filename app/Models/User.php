@@ -14,7 +14,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable, HasRoles;
 
     protected $fillable = [
-        'name', 'email', 'password', 'rol', 'activo',
+        'name', 'nombre', 'apellidos', 'email', 'password', 'rol', 'activo',
         'telefono', 'fecha_nacimiento', 'genero', 'foto',
         'two_factor_secret', 'two_factor_recovery_codes',
         'password_changed_at',
@@ -47,11 +47,6 @@ class User extends Authenticatable
         return $this->hasOne(Docente::class);
     }
 
-    public function tutor(): HasOne
-    {
-        return $this->hasOne(Tutor::class);
-    }
-
     // ── Helpers de rol ──
 
     public function esAdmin(): bool
@@ -72,11 +67,6 @@ class User extends Authenticatable
     public function esAlumno(): bool
     {
         return $this->rol === 'alumno';
-    }
-
-    public function esTutor(): bool
-    {
-        return $this->rol === 'tutor';
     }
 
     public function esStaff(): bool
