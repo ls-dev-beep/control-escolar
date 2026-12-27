@@ -3,6 +3,7 @@
 use App\Http\Controllers\AlumnoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalificacionController;
+use App\Http\Controllers\GrupoController;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\PanelController;
 use Illuminate\Support\Facades\Route;
@@ -32,8 +33,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/alumnos/{alumno}/edit', [AlumnoController::class, 'edit'])->name('alumnos.edit');
     Route::delete('/alumnos/{alumno}', [AlumnoController::class, 'destroy'])->name('alumnos.destroy');
 
-    // Rutas placeholder — se implementarán en la Fase 1
-    Route::get('/grupos', fn () => view('panel'))->name('grupos');
+    // ── Grupos y ciclos escolares ──
+    Route::get('/grupos', [GrupoController::class, 'index'])->name('grupos.index');
+    Route::get('/grupos/create', [GrupoController::class, 'create'])->name('grupos.create');
+    Route::post('/grupos', [GrupoController::class, 'store'])->name('grupos.store');
+    Route::get('/grupos/{grupo}/edit', [GrupoController::class, 'edit'])->name('grupos.edit');
+    Route::put('/grupos/{grupo}', [GrupoController::class, 'update'])->name('grupos.update');
+    Route::delete('/grupos/{grupo}', [GrupoController::class, 'destroy'])->name('grupos.destroy');
+
+    // Rutas placeholder — se implementarán en la siguiente fase
+    Route::get('/asistencia', fn () => view('panel'))->name('asistencia');
     Route::get('/asistencia', fn () => view('panel'))->name('asistencia');
     Route::get('/tramites', fn () => view('panel'))->name('tramites');
     Route::get('/reportes', fn () => view('panel'))->name('reportes');
